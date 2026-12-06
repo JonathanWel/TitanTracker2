@@ -1,3 +1,6 @@
+using Microsoft.EntityFrameworkCore;
+using TitanTracker2.Server.Data;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
@@ -5,6 +8,8 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllers();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
+builder.Services.AddDbContext<TitanTracker2.Server.Data.AppDbContext>(options =>
+    options.UseSqlite("Data Source=titantracker2.db"));
 
 var app = builder.Build();
 
