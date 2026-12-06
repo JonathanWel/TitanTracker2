@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using TitanTracker2.Server.Data;
+using TitanTracker2.Server.Endpoints;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -10,6 +11,8 @@ builder.Services.AddControllers();
 builder.Services.AddOpenApi();
 builder.Services.AddDbContext<TitanTracker2.Server.Data.AppDbContext>(options =>
     options.UseSqlite("Data Source=titantracker2.db"));
+builder.Services.AddScoped<TitanTracker2.Server.Services.IWorkoutService, TitanTracker2.Server.Services.WorkoutService>();
+builder.Services.AddScoped<TitanTracker2.Server.Services.IBodyMetricService, TitanTracker2.Server.Services.BodyMetricService>();
 
 var app = builder.Build();
 
@@ -29,5 +32,9 @@ app.UseAuthorization();
 app.MapControllers();
 
 app.MapFallbackToFile("/index.html");
+
+app.MapBodyMetricEndpoints();
+
+app.MapWorkoutEndpoints();
 
 app.Run();
