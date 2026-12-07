@@ -13,6 +13,11 @@ namespace TitanTracker2.Server.Endpoints
                 var bodyMetrics = await service.GetAllAsync();
                 return Results.Ok(bodyMetrics);
             });
+            group.MapGet("/{id:int}", async (int id, IBodyMetricService service) =>
+            {
+                var bodyMetric = await service.GetByIdAsync(id);
+                return bodyMetric is not null ? Results.Ok(bodyMetric) : Results.NotFound();
+            });
             group.MapPost("/", async (CreateBodyMetricRequest request, IBodyMetricService service) =>
             {
                 var result = await service.CreateAsync(request);

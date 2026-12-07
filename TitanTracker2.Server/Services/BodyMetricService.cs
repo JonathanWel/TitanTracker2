@@ -18,6 +18,13 @@ public class BodyMetricService(AppDbContext db) : IBodyMetricService
             .ToList();
     }
 
+    public async Task<BodyMetricResponse?> GetByIdAsync(int id)
+    {
+        var metric = await db.BodyMetrics.AsNoTracking().FirstOrDefaultAsync(m => m.Id == id);
+        if (metric is null) return null;
+        return new BodyMetricResponse(metric.Id, metric.Date, metric.WeightKg, metric.BodyFatPercentage, metric.Note);
+    }
+
     public async Task<(bool IsSuccess, string? Error, BodyMetricResponse? Data)> CreateAsync(CreateBodyMetricRequest request)
     {
         if (request.WeightKg <= 0)

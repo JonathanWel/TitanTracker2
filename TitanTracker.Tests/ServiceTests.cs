@@ -113,4 +113,27 @@ public class ServiceTests
         Assert.True(deleteResult);
         Assert.Empty(getAllResult);
     }
+
+    [Fact]
+    public async Task GetByIdAsync_ExistingId_ReturnsBodyMetric()
+    {
+        // Arrange
+        var options = new DbContextOptionsBuilder<TitanTracker2.Server.Data.AppDbContext>()
+            .UseInMemoryDatabase(databaseName: Guid.NewGuid().ToString())
+            .Options;
+        using var context = new TitanTracker2.Server.Data.AppDbContext(options);
+        var service = new TitanTracker2.Server.Services.BodyMetricService(context);
+        var createRequest = new TitanTracker2.Server.DTOs.CreateBodyMetricRequest(82.5, 14.2, "Test meting");
+        var createResult = await service.CreateAsync(createRequest);
+        Assert.True(createResult.IsSuccess);
+        var createdMetricId = createResult.Data!.Id;
+        // Act
+        var retrievedMetric = await service.GetByIdAsync(createdMetricId);
+        // Assert
+        Assert.NotNull(retrievedMetric);
+        Assert.Equal(createdMetricId, retrievedMetric!.Id);
+        Assert.Equal(82.5, retrievedMetric.WeightKg);
+        Assert.Equal(14.2, retrievedMetric.BodyFatPercentage);
+        Assert.Equal("Test meting", retrievedMetric.Note);
+    }
 }
