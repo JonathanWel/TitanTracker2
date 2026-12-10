@@ -7,4 +7,5 @@ public class Workout
     public string Title { get; set; } = string.Empty;
     public string? Notes { get; set; }
     public List<Exercise>? Exercises { get; set; } = [];
+    public string UserId { get; set; } = string.Empty;
 }

@@ -2,11 +2,21 @@
 using TitanTracker2.Server.Data;
 using TitanTracker2.Server.DTOs;
 using TitanTracker2.Server.Services;
+using System.Security.Claims;
+using Microsoft.AspNetCore.Http;
 
 namespace TitanTracker.Tests;
 
 public class ServiceTests
 {
+    private static IHttpContextAccessor CreateFakeUser(string userId = "test-user-1")
+    {
+        var claims = new[] { new Claim(ClaimTypes.NameIdentifier, userId) };
+        var identity = new ClaimsIdentity(claims, "TestAuth");
+        var principal = new ClaimsPrincipal(identity);
+        return new HttpContextAccessor { HttpContext = new DefaultHttpContext { User = principal } };
+    }
+
     [Fact]
     public async Task BodyMetric_CreateAndGetAll_ReturnsSavedMetric()
     {   // Arrange
@@ -14,7 +24,7 @@ public class ServiceTests
             .UseInMemoryDatabase(databaseName: Guid.NewGuid().ToString())
             .Options;
         using var context = new TitanTracker2.Server.Data.AppDbContext(options);
-        var service = new TitanTracker2.Server.Services.BodyMetricService(context);
+        var service = new BodyMetricService(context, CreateFakeUser());
         var createRequest = new TitanTracker2.Server.DTOs.CreateBodyMetricRequest(84.5, 16.2, "Morning measurement");
         // Act
         var createResult = await service.CreateAsync(createRequest);
@@ -37,7 +47,7 @@ public class ServiceTests
                 .UseInMemoryDatabase(databaseName: Guid.NewGuid().ToString())
                 .Options;
           using var context = new TitanTracker2.Server.Data.AppDbContext(options);
-          var service = new TitanTracker2.Server.Services.BodyMetricService(context);
+          var service = new BodyMetricService(context, CreateFakeUser());
           var createRequest = new TitanTracker2.Server.DTOs.CreateBodyMetricRequest(-5, 20, "Invalid weight");
           // Act
           var createResult = await service.CreateAsync(createRequest);
@@ -54,7 +64,7 @@ public class ServiceTests
             .UseInMemoryDatabase(databaseName: Guid.NewGuid().ToString())
             .Options;
         using var context = new TitanTracker2.Server.Data.AppDbContext(options);
-        var service = new TitanTracker2.Server.Services.WorkoutService(context);
+        var service = new WorkoutService(context, CreateFakeUser());
         var createRequest = new TitanTracker2.Server.DTOs.CreateWorkoutRequest(
             "Leg Day",
             "Felt strong today.",
@@ -94,7 +104,7 @@ public class ServiceTests
             .UseInMemoryDatabase(databaseName: Guid.NewGuid().ToString())
             .Options;
         using var context = new TitanTracker2.Server.Data.AppDbContext(options);
-        var service = new TitanTracker2.Server.Services.WorkoutService(context);
+        var service = new WorkoutService(context, CreateFakeUser());
         var createRequest = new TitanTracker2.Server.DTOs.CreateWorkoutRequest(
             "Leg Day",
             "Felt strong today.",
@@ -122,7 +132,7 @@ public class ServiceTests
             .UseInMemoryDatabase(databaseName: Guid.NewGuid().ToString())
             .Options;
         using var context = new TitanTracker2.Server.Data.AppDbContext(options);
-        var service = new TitanTracker2.Server.Services.BodyMetricService(context);
+        var service = new BodyMetricService(context, CreateFakeUser());
         var createRequest = new TitanTracker2.Server.DTOs.CreateBodyMetricRequest(82.5, 14.2, "Test meting");
         var createResult = await service.CreateAsync(createRequest);
         Assert.True(createResult.IsSuccess);

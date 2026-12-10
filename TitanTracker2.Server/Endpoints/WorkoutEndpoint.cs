@@ -7,7 +7,9 @@ namespace TitanTracker2.Server.Endpoints
     {
         public static void MapWorkoutEndpoints(this WebApplication app)
         {
-            var group = app.MapGroup("/api/workouts");
+            var group = app.MapGroup("/api/workouts")
+                .WithTags("Workouts")
+                .RequireAuthorization();
             group.MapGet("/", async (IWorkoutService service) =>
             {
                 var workouts = await service.GetAllAsync();

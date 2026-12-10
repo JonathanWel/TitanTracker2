@@ -7,7 +7,9 @@ namespace TitanTracker2.Server.Endpoints
     {
         public static void MapBodyMetricEndpoints(this WebApplication app)
         {
-            var group = app.MapGroup("/api/body-metrics");
+            var group = app.MapGroup("/api/body-metrics")
+                .WithTags("BodyMetrics")
+                .RequireAuthorization();
             group.MapGet("/", async (IBodyMetricService service) =>
             {
                 var bodyMetrics = await service.GetAllAsync();

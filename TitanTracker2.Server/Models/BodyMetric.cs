@@ -7,4 +7,5 @@ public class BodyMetric
     public double WeightKg { get; set; }
     public double? BodyFatPercentage { get; set; }
     public string? Note { get; set; }
+    public string UserId { get; set; } = string.Empty;
 }

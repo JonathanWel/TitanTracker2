@@ -1,15 +1,23 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using System.Security.Claims;
+using Microsoft.EntityFrameworkCore;
 using TitanTracker2.Server.Data;
 using TitanTracker2.Server.DTOs;
 using TitanTracker2.Server.Models;
 
 namespace TitanTracker2.Server.Services;
 
-public class BodyMetricService(AppDbContext db) : IBodyMetricService
+public class BodyMetricService(AppDbContext db, IHttpContextAccessor httpContextAccessor) : IBodyMetricService
 {
+    private string CurrentUserId =>
+        httpContextAccessor.HttpContext?.User.FindFirstValue(ClaimTypes.NameIdentifier)
+        ?? throw new UnauthorizedAccessException("Gebruiker is niet ingelogd.");
+
     public async Task<List<BodyMetricResponse>> GetAllAsync()
     {
+        var userId = CurrentUserId;
+
         var items = await db.BodyMetrics
+            .Where(m => m.UserId == userId)
             .OrderByDescending(m => m.Date)
             .ToListAsync();
 
@@ -20,7 +28,11 @@ public class BodyMetricService(AppDbContext db) : IBodyMetricService
 
     public async Task<BodyMetricResponse?> GetByIdAsync(int id)
     {
-        var metric = await db.BodyMetrics.AsNoTracking().FirstOrDefaultAsync(m => m.Id == id);
+        var userId = CurrentUserId;
+
+        var metric = await db.BodyMetrics.AsNoTracking()
+            .FirstOrDefaultAsync(m => m.Id == id && m.UserId == userId);
+
         if (metric is null) return null;
         return new BodyMetricResponse(metric.Id, metric.Date, metric.WeightKg, metric.BodyFatPercentage, metric.Note);
     }
@@ -32,6 +44,7 @@ public class BodyMetricService(AppDbContext db) : IBodyMetricService
 
         var metric = new BodyMetric
         {
+            UserId = CurrentUserId,
             Date = DateTime.UtcNow,
             WeightKg = request.WeightKg,
             BodyFatPercentage = request.BodyFatPercentage,
@@ -47,7 +60,11 @@ public class BodyMetricService(AppDbContext db) : IBodyMetricService
 
     public async Task<bool> DeleteAsync(int id)
     {
-        var metric = await db.BodyMetrics.FirstOrDefaultAsync(m => m.Id == id);
+        var userId = CurrentUserId;
+
+        var metric = await db.BodyMetrics
+            .FirstOrDefaultAsync(m => m.Id == id && m.UserId == userId);
+
         if (metric is null) return false;
 
         db.BodyMetrics.Remove(metric);

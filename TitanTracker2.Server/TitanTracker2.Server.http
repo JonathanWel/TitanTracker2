@@ -1,6 +1,59 @@
-@TitanTracker2.Server_HostAddress = http://localhost:5169
+@TitanTracker2.Server_HostAddress = https://localhost:7212
 
 GET {{TitanTracker2.Server_HostAddress}}/weatherforecast/
 Accept: application/json
 
-###
+### Test 1: Zonder token (moet 401 geven)
+GET https://localhost:7212/api/body-metrics
+
+### 1: User A registreren (eenmalig uitvoeren)
+POST {{TitanTracker2.Server_HostAddress}}/api/auth/register
+Content-Type: application/json
+{
+"email": "userA@titan.nl",
+"password": "SterkWachtwoord123!"
+}
+
+### 2: Inloggen als User A (moet 200 OK geven en een token teruggeven)
+# @name loginUserA
+POST {{TitanTracker2.Server_HostAddress}}/api/auth/login
+Content-Type: application/json
+{
+"email": "userA@titan.nl",
+"password": "SterkWachtwoord123!"
+}
+
+### 3: Meting opslaan als User A (moet 201 Created of 200 OK geven)
+POST {{TitanTracker2.Server_HostAddress}}/api/body-metrics
+Authorization: Bearer {{loginUserA.response.body.$.token}}
+Content-Type: application/json
+{
+"weightKg": 82.5,
+"bodyFatPercentage": 15.2,
+"note": "Ochtendmeting na ontbijt"
+}
+
+### 4: Metingen ophalen als User A (moet 200 OK geven)
+GET {{TitanTracker2.Server_HostAddress}}/api/body-metrics
+Authorization: Bearer {{loginUserA.response.body.$.token}}
+
+### 5: User B registreren (eenmalig uitvoeren)
+POST {{TitanTracker2.Server_HostAddress}}/api/auth/register
+Content-Type: application/json
+{
+"email": "userB@titan.nl",
+"password": "SterkWachtwoord123!"
+}
+
+### 6: Inloggen als User B (moet 200 OK geven en een token teruggeven)
+# @name loginUserB
+POST {{TitanTracker2.Server_HostAddress}}/api/auth/login
+Content-Type: application/json
+{
+"email": "userB@titan.nl",
+"password": "SterkWachtwoord123!"
+}
+
+### 7: Metingen ophalen als User B (moet 200 OK geven)
+GET {{TitanTracker2.Server_HostAddress}}/api/body-metrics
+Authorization: Bearer {{loginUserB.response.body.$.token}}
