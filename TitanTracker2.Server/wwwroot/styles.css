@@ -1,0 +1,267 @@
+﻿* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background-color: #f1f5f9;
+    color: #1e293b;
+    line-height: 1.5;
+}
+
+.container {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 0 20px;
+}
+
+.navbar {
+    background-color: #0f172a;
+    color: #ffffff;
+    padding: 16px 0;
+    margin-bottom: 24px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.nav-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+    .nav-content h1 {
+        font-size: 1.4rem;
+    }
+
+#user-nav {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 0.9rem;
+    color: #cbd5e1;
+}
+
+.hidden {
+    display: none !important;
+}
+
+.card {
+    background: #ffffff;
+    border-radius: 10px;
+    padding: 24px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    margin-bottom: 20px;
+}
+
+#auth-section {
+    max-width: 420px;
+    margin: 40px auto;
+}
+
+.tabs {
+    display: flex;
+    border-bottom: 2px solid #e2e8f0;
+    margin-bottom: 20px;
+}
+
+.tab {
+    flex: 1;
+    padding: 10px;
+    background: none;
+    border: none;
+    font-size: 1rem;
+    font-weight: 600;
+    color: #64748b;
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+    margin-bottom: -2px;
+}
+
+    .tab.active {
+        color: #2563eb;
+        border-bottom-color: #2563eb;
+    }
+
+.form-group {
+    margin-bottom: 16px;
+}
+
+    .form-group label {
+        display: block;
+        font-size: 0.9rem;
+        font-weight: 600;
+        margin-bottom: 6px;
+    }
+
+input {
+    width: 100%;
+    min-width:0;
+    padding: 10px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    font-size: 0.95rem;
+}
+
+    input:focus {
+        outline: none;
+        border-color: #2563eb;
+    }
+
+.btn {
+    padding: 10px 16px;
+    border: none;
+    border-radius: 6px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.15s;
+}
+
+.btn-primary {
+    background-color: #2563eb;
+    color: white;
+    width: 100%;
+}
+
+    .btn-primary:hover {
+        background-color: #1d4ed8;
+    }
+
+.btn-secondary {
+    background-color: #334155;
+    color: white;
+    padding: 6px 12px;
+    font-size: 0.85rem;
+}
+
+.btn-danger {
+    background-color: #ef4444;
+    color: white;
+    padding: 5px 10px;
+    font-size: 0.8rem;
+}
+
+    .btn-danger:hover {
+        background-color: #dc2626;
+    }
+
+.alert {
+    padding: 12px 16px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    font-weight: 500;
+}
+
+    .alert.error {
+        background-color: #fee2e2;
+        color: #991b1b;
+        border: 1px solid #fecaca;
+    }
+
+    .alert.success {
+        background-color: #dcfce7;
+        color: #166534;
+        border: 1px solid #bbf7d0;
+    }
+
+.grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+}
+
+@media (max-width: 768px) {
+    .grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.inline-form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 14px 0 20px 0;
+}
+
+.form-row-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+.item-list {
+    list-style: none;
+    border-top: 1px solid #e2e8f0;
+    padding-top: 16px;
+    margin-top: 8px;
+}
+
+.muted {
+    color: #64748b;
+    font-size: 0.9rem;
+    margin-top: 8px;
+}
+
+.exercises-box {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.exercise-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr auto;
+    gap: 8px;
+    align-items: center;
+    background-color: #f1f5f9;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 10px;
+}
+
+    .exercise-row input {
+        background-color: #ffffff;
+        border: 1.5px solid #64748b;
+        box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.06);
+        padding: 8px 10px;
+        font-size: 0.9rem;
+    }
+
+        .exercise-row input:first-child {
+            grid-column: 1 / -1;
+        }
+
+.btn-row {
+    display: flex;
+    gap: 10px;
+    margin-top: 4px;
+}
+
+    .btn-row .btn-secondary {
+        white-space: nowrap;
+    }
+
+@media (max-width: 480px) {
+    .btn-row {
+        flex-direction: column;
+    }
+}
+
+.workout-card-content {
+    width: 100%;
+}
+
+.workout-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+}
+
+.exercise-sublist {
+    margin: 6px 0 0 18px;
+    font-size: 0.88rem;
+    color: #334155;
+}
