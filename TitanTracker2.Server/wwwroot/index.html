@@ -12,6 +12,8 @@
             <h1>🏋️ TitanTracker 2.0</h1>
             <div id="user-nav" class="hidden">
                 <span id="user-email-display"></span>
+                <span id="user-role-badge" class="badge"></span>
+                <span id="session-timer" class="session-timer"></span>
                 <button id="logout-btn" class="btn btn-secondary">Uitloggen</button>
             </div>
         </div>
@@ -75,6 +77,11 @@
                     <ul id="workouts-list" class="item-list"></ul>
                 </div>
             </div>
+            <section id="admin-section" class="card hidden">
+                <h2>🛡️ Admin Gebruikersoverzicht</h2>
+                <p class="muted">Alleen zichtbaar en toegankelijk voor gebruikers met de rol <strong>Admin</strong>.</p>
+                <ul id="admin-users-list" class="item-list"></ul>
+            </section>
         </section>
     </main>
 

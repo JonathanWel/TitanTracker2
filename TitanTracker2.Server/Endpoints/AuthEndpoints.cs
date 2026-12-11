@@ -23,6 +23,8 @@ public static class AuthEndpoints
                 return Results.BadRequest(result.Errors.Select(e => e.Description));
             }
 
+            await userManager.AddToRoleAsync(user, "User");
+
             return Results.Ok(new { Message = "Gebruiker succesvol geregistreerd!" });
         });
 
@@ -34,11 +36,18 @@ public static class AuthEndpoints
                 return Results.Unauthorized();
             }
 
-            var claims = new[]
+            var roles = await userManager.GetRolesAsync(user);
+
+            var claims = new List<Claim>
             {
-                new Claim(ClaimTypes.NameIdentifier, user.Id),
-                new Claim(ClaimTypes.Email, user.Email!)
+                new(ClaimTypes.NameIdentifier, user.Id),
+                new(ClaimTypes.Email, user.Email!)
             };
+
+            foreach (var role in roles)
+            {
+                claims.Add(new Claim(ClaimTypes.Role, role));
+            }
 
             var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(config["Jwt:Key"]!));
             var creds = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);

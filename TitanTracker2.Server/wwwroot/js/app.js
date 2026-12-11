@@ -1,4 +1,4 @@
-﻿import { saveAuth, getToken, getUserEmail, clearAuth, apiRequest } from "./api.js";
+﻿import { saveAuth, getToken, getUserEmail, getUserRoles, getSessionExpiration, clearAuth, apiRequest } from "./api.js";
 
 let isRegisterMode = false;
 
@@ -8,12 +8,16 @@ const authSection = document.getElementById("auth-section");
 const dashboardSection = document.getElementById("dashboard-section");
 const userNav = document.getElementById("user-nav");
 const userEmailDisplay = document.getElementById("user-email-display");
-
+const userRoleBadge = document.getElementById("user-role-badge");
+const sessionTimer = document.getElementById("session-timer");
+const adminSection = document.getElementById("admin-section");
+const adminUsersList = document.getElementById("admin-users-list");
 const tabLogin = document.getElementById("tab-login");
 const tabRegister = document.getElementById("tab-register");
 const authForm = document.getElementById("auth-form");
 const authSubmitBtn = document.getElementById("auth-submit-btn");
 const logoutBtn = document.getElementById("logout-btn");
+let sessionInterval = null;
 
 const metricForm = document.getElementById("metric-form");
 const metricsList = document.getElementById("metrics-list");
@@ -246,6 +250,52 @@ async function deleteWorkout(id) {
     }
 }
 
+function startSessionTimer() {
+    if (sessionInterval) clearInterval(sessionInterval);
+
+    const updateTimer = () => {
+        const exp = getSessionExpiration();
+        if (!exp) {
+            sessionTimer.textContent = "";
+            return;
+        }
+        const diffMs = exp - new Date();
+        if (diffMs <= 0) {
+            clearInterval(sessionInterval);
+            logout("Je sessie is verlopen. Log opnieuw in.");
+            return;
+        }
+        const totalMinutes = Math.floor(diffMs / 60000);
+        const hours = Math.floor(totalMinutes / 60);
+        const minutes = totalMinutes % 60;
+        sessionTimer.textContent = `Sessie: ${hours}u ${minutes}m`;
+    };
+
+    updateTimer();
+    sessionInterval = setInterval(updateTimer, 30000);
+}
+
+async function loadAdminUsers() {
+    try {
+        const users = await apiRequest("/api/admin/users");
+        adminUsersList.innerHTML = "";
+
+        users.forEach((u) => {
+            const li = document.createElement("li");
+            const rolesStr = u.roles.join(", ");
+            li.innerHTML = `
+                <div>
+                    <strong>${u.email}</strong> <span class="badge ${u.roles.includes("Admin") ? "badge-admin" : "badge-user"}">${rolesStr}</span>
+                    <br><small class="muted">Workouts: ${u.workoutCount} &bull; Metingen: ${u.bodyMetricCount}</small>
+                </div>
+            `;
+            adminUsersList.appendChild(li);
+        });
+    } catch (err) {
+        showAlert(err.message, "error");
+    }
+}
+
 // ================= HOOFDFUNCTIE =================
 function updateUI() {
     const token = getToken();
@@ -255,16 +305,32 @@ function updateUI() {
         userNav.classList.remove("hidden");
         userEmailDisplay.textContent = getUserEmail();
 
+        const roles = getUserRoles();
+        const isAdmin = roles.includes("Admin");
+        userRoleBadge.textContent = isAdmin ? "Admin" : "User";
+        userRoleBadge.className = `badge ${isAdmin ? "badge-admin" : "badge-user"}`;
+
+        startSessionTimer();
+
         if (exercisesContainer.children.length === 0) {
             addExerciseRow();
         }
 
         loadMetrics();
         loadWorkouts();
+
+        if (isAdmin) {
+            adminSection.classList.remove("hidden");
+            loadAdminUsers();
+        } else {
+            adminSection.classList.add("hidden");
+        }
     } else {
+        if (sessionInterval) clearInterval(sessionInterval);
         authSection.classList.remove("hidden");
         dashboardSection.classList.add("hidden");
         userNav.classList.add("hidden");
+        adminSection.classList.add("hidden");
     }
 }
 

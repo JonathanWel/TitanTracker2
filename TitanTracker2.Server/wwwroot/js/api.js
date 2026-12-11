@@ -60,3 +60,35 @@ export async function apiRequest(url, options = {}) {
 
     return data;
 }
+
+function decodeJwtPayload(token) {
+    try {
+        const base64Url = token.split(".")[1];
+        const base64 = base64Url.replace(/-/g, "+").replace(/_/g, "/");
+        return JSON.parse(atob(base64));
+    } catch {
+        return null;
+    }
+}
+
+export function getUserRoles() {
+    const token = getToken();
+    if (!token) return [];
+    const payload = decodeJwtPayload(token);
+    if (!payload) return [];
+
+    // Zoek zowel op 'role' als op elke claim-key die eindigt op '/claims/role'
+    const roleKey = Object.keys(payload).find(
+        (key) => key === "role" || key.endsWith("/claims/role")
+    );
+    const roleClaim = roleKey ? payload[roleKey] : null;
+    if (!roleClaim) return [];
+    return Array.isArray(roleClaim) ? roleClaim : [roleClaim];
+}
+
+export function getSessionExpiration() {
+    const token = getToken();
+    if (!token) return null;
+    const payload = decodeJwtPayload(token);
+    return payload?.exp ? new Date(payload.exp * 1000) : null;
+}

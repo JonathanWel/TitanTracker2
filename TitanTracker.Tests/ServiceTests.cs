@@ -14,7 +14,7 @@ public class ServiceTests
         var claims = new[] { new Claim(ClaimTypes.NameIdentifier, userId) };
         var identity = new ClaimsIdentity(claims, "TestAuth");
         var principal = new ClaimsPrincipal(identity);
-        return new HttpContextAccessor { HttpContext = new DefaultHttpContext { User = principal } };
+        return new FakeHttpContextAccessor(principal);
     }
 
     [Fact]
@@ -145,5 +145,62 @@ public class ServiceTests
         Assert.Equal(82.5, retrievedMetric.WeightKg);
         Assert.Equal(14.2, retrievedMetric.BodyFatPercentage);
         Assert.Equal("Test meting", retrievedMetric.Note);
+    }
+
+    [Fact]
+    public void RoleClaim_AdminVsUser_EnforcesCorrectRoleIdentity()
+    {
+        // Arrange
+        var adminClaims = new[]
+        {
+            new Claim(ClaimTypes.NameIdentifier, "admin-1"),
+            new Claim(ClaimTypes.Role, "Admin")
+        };
+        var userClaims = new[]
+        {
+            new Claim(ClaimTypes.NameIdentifier, "user-1"),
+            new Claim(ClaimTypes.Role, "User")
+        };
+
+        var adminPrincipal = new ClaimsPrincipal(new ClaimsIdentity(adminClaims, "TestAuth"));
+        var userPrincipal = new ClaimsPrincipal(new ClaimsIdentity(userClaims, "TestAuth"));
+
+        // Assert
+        Assert.True(adminPrincipal.IsInRole("Admin"));
+        Assert.False(adminPrincipal.IsInRole("User"));
+        Assert.True(userPrincipal.IsInRole("User"));
+        Assert.False(userPrincipal.IsInRole("Admin"));
+    }
+
+    [Fact]
+    public async Task DataIsolation_MultipleUsers_SeparatesMetricsAndWorkouts()
+    {
+        // Arrange
+        var options = new DbContextOptionsBuilder<AppDbContext>()
+            .UseInMemoryDatabase(databaseName: Guid.NewGuid().ToString())
+            .Options;
+        using var context = new AppDbContext(options);
+
+        var serviceUserA = new BodyMetricService(context, CreateFakeUser("user-A"));
+        var serviceUserB = new BodyMetricService(context, CreateFakeUser("user-B"));
+
+        // Act
+        await serviceUserA.CreateAsync(new CreateBodyMetricRequest(80.0, 15.0, "User A meting"));
+        await serviceUserB.CreateAsync(new CreateBodyMetricRequest(65.0, 21.0, "User B meting"));
+
+        var metricsUserA = await serviceUserA.GetAllAsync();
+        var metricsUserB = await serviceUserB.GetAllAsync();
+
+        // Assert
+        Assert.Single(metricsUserA);
+        Assert.Equal(80.0, metricsUserA.First().WeightKg);
+
+        Assert.Single(metricsUserB);
+        Assert.Equal(65.0, metricsUserB.First().WeightKg);
+    }
+
+    private sealed class  FakeHttpContextAccessor(ClaimsPrincipal user) : IHttpContextAccessor
+    {
+        public HttpContext? HttpContext { get; set; } = new DefaultHttpContext { User = user };
     }
 }
