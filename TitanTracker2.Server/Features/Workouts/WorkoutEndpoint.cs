@@ -1,4 +1,6 @@
-﻿namespace TitanTracker2.Server.Features.Workouts
+﻿using System.Text;
+
+namespace TitanTracker2.Server.Features.Workouts
 {
     public static class WorkoutEndpoint
     {
@@ -11,6 +13,33 @@
             {
                 var workouts = await service.GetAllAsync();
                 return Results.Ok(workouts);
+            });
+            group.MapGet("/export", async (IWorkoutService service) =>
+            {
+                var workouts = await service.GetAllAsync();
+
+                var sb = new StringBuilder();
+                sb.AppendLine("Datum;Workout;Notities;Oefening;Sets;Reps;Gewicht_Kg");
+
+                foreach (var w in workouts)
+                {
+                    var dateStr = w.Date.ToString("yyyy-MM-dd");
+                    var safeTitle = w.Title.Replace(";", ",");
+                    var safeNotes = (w.Notes ?? "").Replace(";", ",");
+
+                    foreach (var ex in w.Exercises)
+                    {
+                        var safeEx = ex.Name.Replace(";", ",");
+                        sb.AppendLine($"{dateStr};{safeTitle};{safeNotes};{safeEx};{ex.Sets};{ex.Reps};{ex.WeightKg}");
+                    }
+                }
+
+                // UTF-8 BOM zodat Excel accenten en tekens direct goed toont
+                var preamble = Encoding.UTF8.GetPreamble();
+                var bodyBytes = Encoding.UTF8.GetBytes(sb.ToString());
+                var fileBytes = preamble.Concat(bodyBytes).ToArray();
+
+                return Results.File(fileBytes, "text/csv; charset=utf-8", "titantracker-workouts.csv");
             });
             group.MapPost("/", async (CreateWorkoutRequest request, IWorkoutService service) =>
             {

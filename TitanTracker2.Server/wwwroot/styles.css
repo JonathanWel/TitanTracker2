@@ -288,3 +288,12 @@ input {
     font-size: 0.8rem;
     color: #94a3b8;
 }
+
+.chart-box {
+    margin: 14px 0 18px 0;
+    padding: 12px;
+    background-color: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    height: 220px;
+}

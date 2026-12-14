@@ -57,6 +57,9 @@
                         <input type="text" id="metric-note" placeholder="Notitie (optioneel)">
                         <button type="submit" class="btn btn-primary">Toevoegen</button>
                     </form>
+                    <div id="metrics-chart-container" class="chart-box hidden">
+                        <canvas id="metrics-chart"></canvas>
+                    </div>
                     <ul id="metrics-list" class="item-list"></ul>
                 </div>
 
@@ -74,6 +77,9 @@
                             <button type="submit" class="btn btn-primary">Workout opslaan</button>
                         </div>
                     </form>
+                    <div style="display: flex; justify-content: flex-end; margin-bottom: 8px;">
+                        <button type="button" id="export-workouts-btn" class="btn btn-secondary">📥 Exporteer CSV</button>
+                    </div>
                     <ul id="workouts-list" class="item-list"></ul>
                 </div>
             </div>
@@ -85,6 +91,7 @@
         </section>
     </main>
 
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <!-- type="module" activeert moderne ES6 imports/exports in de browser -->
     <script type="module" src="/js/app.js"></script>
 </body>

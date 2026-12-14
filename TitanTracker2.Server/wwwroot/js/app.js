@@ -26,6 +26,9 @@ const workoutForm = document.getElementById("workout-form");
 const exercisesContainer = document.getElementById("exercises-container");
 const addExerciseBtn = document.getElementById("add-exercise-btn");
 const workoutsList = document.getElementById("workouts-list");
+const exportWorkoutsBtn = document.getElementById("export-workouts-btn");
+const metricsChartContainer = document.getElementById("metrics-chart-container");
+let metricsChartInstance = null;
 
 // Hulpfunctie voor meldingen bovenaan
 function showAlert(message, type = "error") {
@@ -88,9 +91,81 @@ logoutBtn.addEventListener("click", () => logout());
 window.addEventListener("auth:expired", () => logout("Je sessie is verlopen. Log opnieuw in."));
 
 // ================= BODY METRICS =================
+function renderMetricsChart(metrics) {
+    if (typeof Chart === "undefined") return; // Chart.js is nog niet geladen
+    if (!metrics || metrics.length === 0) {
+        metricsChartContainer.classList.add("hidden");
+        if (metricsChartInstance) {
+            metricsChartInstance.destroy();
+            metricsChartInstance = null;
+        }
+        return;
+    }
+
+    metricsChartContainer.classList.remove("hidden");
+
+    // Chronologisch sorteren (oud -> nieuw) voor een logische tijdlijn van links naar rechts
+    const sorted = [...metrics].sort((a, b) => new Date(a.date) - new Date(b.date));
+    const labels = sorted.map((m) => new Date(m.date).toLocaleDateString("nl-BE"));
+    const weights = sorted.map((m) => m.weightKg);
+    const bodyFats = sorted.map((m) => m.bodyFatPercentage);
+
+    if (metricsChartInstance) {
+        metricsChartInstance.destroy();
+    }
+
+    const ctx = document.getElementById("metrics-chart").getContext("2d");
+    metricsChartInstance = new Chart(ctx, {
+        type: "line",
+        data: {
+            labels,
+            datasets: [
+                {
+                    label: "Gewicht (kg)",
+                    data: weights,
+                    borderColor: "#2563eb",
+                    backgroundColor: "rgba(37, 99, 235, 0.15)",
+                    tension: 0.3,
+                    fill: true,
+                    yAxisID: "y"
+                },
+                {
+                    label: "Vet %",
+                    data: bodyFats,
+                    borderColor: "#f59e0b",
+                    backgroundColor: "rgba(245, 158, 11, 0.15)",
+                    tension: 0.3,
+                    spanGaps: true,
+                    yAxisID: "y1"
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: {
+                    type: "linear",
+                    position: "left",
+                    grace: "15%",
+                    title: { display: true, text: "Kg" }
+                },
+                y1: {
+                    type: "linear",
+                    position: "right",
+                    grace: "15%",
+                    grid: { drawOnChartArea: false },
+                    title: { display: true, text: "Vet %" }
+                }
+            }
+        }
+    });
+}
+
 async function loadMetrics() {
     try {
         const metrics = await apiRequest("/api/body-metrics");
+        renderMetricsChart(metrics);
         metricsList.innerHTML = "";
 
         if (metrics.length === 0) {
@@ -295,6 +370,30 @@ async function loadAdminUsers() {
         showAlert(err.message, "error");
     }
 }
+
+exportWorkoutsBtn.addEventListener("click", async () => {
+    try {
+        const response = await fetch("/api/workouts/export", {
+            headers: { "Authorization": `Bearer ${getToken()}` }
+        });
+
+        if (!response.ok) {
+            throw new Error("Exporteren mislukt.");
+        }
+
+        const blob = await response.blob();
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "titantracker-workouts.csv";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        window.URL.revokeObjectURL(url);
+    } catch (err) {
+        showAlert(err.message, "error");
+    }
+});
 
 // ================= HOOFDFUNCTIE =================
 function updateUI() {
