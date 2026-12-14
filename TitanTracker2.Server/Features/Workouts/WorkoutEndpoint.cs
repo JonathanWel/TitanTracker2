@@ -1,7 +1,4 @@
-﻿using TitanTracker2.Server.DTOs;
-using TitanTracker2.Server.Services;    
-
-namespace TitanTracker2.Server.Endpoints
+﻿namespace TitanTracker2.Server.Features.Workouts
 {
     public static class WorkoutEndpoint
     {

@@ -1,6 +1,4 @@
-﻿using TitanTracker2.Server.DTOs;
-
-namespace TitanTracker2.Server.Services;
+﻿namespace TitanTracker2.Server.Features.BodyMetrics;
 
 public interface IBodyMetricService
 {

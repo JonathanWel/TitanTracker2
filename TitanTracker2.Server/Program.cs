@@ -1,11 +1,13 @@
-using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using System.Text;
 using TitanTracker2.Server.Data;
-using TitanTracker2.Server.Endpoints;
+using TitanTracker2.Server.Features.Admin;
+using TitanTracker2.Server.Features.Auth;
+using TitanTracker2.Server.Features.BodyMetrics;
+using TitanTracker2.Server.Features.Workouts;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -14,7 +16,7 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllers();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
-builder.Services.AddDbContext<TitanTracker2.Server.Data.AppDbContext>(options =>
+builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlite("Data Source=titantracker2.db"));
 builder.Services.AddIdentityCore<IdentityUser>()
     .AddRoles<IdentityRole>()
@@ -39,8 +41,8 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
 
 builder.Services.AddAuthorization();
 builder.Services.AddHttpContextAccessor();
-builder.Services.AddScoped<TitanTracker2.Server.Services.IWorkoutService, TitanTracker2.Server.Services.WorkoutService>();
-builder.Services.AddScoped<TitanTracker2.Server.Services.IBodyMetricService, TitanTracker2.Server.Services.BodyMetricService>();
+builder.Services.AddScoped<IWorkoutService, WorkoutService>();
+builder.Services.AddScoped<IBodyMetricService, BodyMetricService>();
 
 
 var app = builder.Build();

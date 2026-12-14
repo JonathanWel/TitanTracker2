@@ -1,10 +1,9 @@
 ﻿using System.Security.Claims;
 using Microsoft.EntityFrameworkCore;
 using TitanTracker2.Server.Data;
-using TitanTracker2.Server.DTOs;
 using TitanTracker2.Server.Models;
 
-namespace TitanTracker2.Server.Services;
+namespace TitanTracker2.Server.Features.BodyMetrics;
 
 public class BodyMetricService(AppDbContext db, IHttpContextAccessor httpContextAccessor) : IBodyMetricService
 {
@@ -17,6 +16,7 @@ public class BodyMetricService(AppDbContext db, IHttpContextAccessor httpContext
         var userId = CurrentUserId;
 
         var items = await db.BodyMetrics
+            .AsNoTracking()
             .Where(m => m.UserId == userId)
             .OrderByDescending(m => m.Date)
             .ToListAsync();

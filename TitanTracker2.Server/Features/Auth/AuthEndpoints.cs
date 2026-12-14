@@ -3,9 +3,8 @@ using System.Security.Claims;
 using System.Text;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.IdentityModel.Tokens;
-using TitanTracker2.Server.DTOs;
 
-namespace TitanTracker2.Server.Endpoints;
+namespace TitanTracker2.Server.Features.Auth;
 
 public static class AuthEndpoints
 {

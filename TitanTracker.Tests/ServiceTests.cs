@@ -1,7 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using TitanTracker2.Server.Data;
-using TitanTracker2.Server.DTOs;
-using TitanTracker2.Server.Services;
+using TitanTracker2.Server.Features.BodyMetrics;
+using TitanTracker2.Server.Features.Workouts;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Http;
 
@@ -20,12 +20,12 @@ public class ServiceTests
     [Fact]
     public async Task BodyMetric_CreateAndGetAll_ReturnsSavedMetric()
     {   // Arrange
-        var options = new DbContextOptionsBuilder<TitanTracker2.Server.Data.AppDbContext>()
+        var options = new DbContextOptionsBuilder<AppDbContext>()
             .UseInMemoryDatabase(databaseName: Guid.NewGuid().ToString())
             .Options;
-        using var context = new TitanTracker2.Server.Data.AppDbContext(options);
+        using var context = new AppDbContext(options);
         var service = new BodyMetricService(context, CreateFakeUser());
-        var createRequest = new TitanTracker2.Server.DTOs.CreateBodyMetricRequest(84.5, 16.2, "Morning measurement");
+        var createRequest = new CreateBodyMetricRequest(84.5, 16.2, "Morning measurement");
         // Act
         var createResult = await service.CreateAsync(createRequest);
         var getAllResult = await service.GetAllAsync();
@@ -43,12 +43,12 @@ public class ServiceTests
     public async Task BodyMetric_InvalidWeight_ReturnsError()
      {
           // Arrange
-          var options = new DbContextOptionsBuilder<TitanTracker2.Server.Data.AppDbContext>()
+          var options = new DbContextOptionsBuilder<AppDbContext>()
                 .UseInMemoryDatabase(databaseName: Guid.NewGuid().ToString())
                 .Options;
-          using var context = new TitanTracker2.Server.Data.AppDbContext(options);
+          using var context = new AppDbContext(options);
           var service = new BodyMetricService(context, CreateFakeUser());
-          var createRequest = new TitanTracker2.Server.DTOs.CreateBodyMetricRequest(-5, 20, "Invalid weight");
+          var createRequest = new CreateBodyMetricRequest(-5, 20, "Invalid weight");
           // Act
           var createResult = await service.CreateAsync(createRequest);
           // Assert
@@ -60,18 +60,18 @@ public class ServiceTests
     public async Task Workout_CreateWithExercises_IncludesExercises()
     {
         // Arrange
-        var options = new DbContextOptionsBuilder<TitanTracker2.Server.Data.AppDbContext>()
+        var options = new DbContextOptionsBuilder<AppDbContext>()
             .UseInMemoryDatabase(databaseName: Guid.NewGuid().ToString())
             .Options;
-        using var context = new TitanTracker2.Server.Data.AppDbContext(options);
+        using var context = new AppDbContext(options);
         var service = new WorkoutService(context, CreateFakeUser());
-        var createRequest = new TitanTracker2.Server.DTOs.CreateWorkoutRequest(
+        var createRequest = new CreateWorkoutRequest(
             "Leg Day",
             "Felt strong today.",
-            new List<TitanTracker2.Server.DTOs.CreateExerciseRequest>
+            new List<CreateExerciseRequest>
             {
-                new TitanTracker2.Server.DTOs.CreateExerciseRequest("Squats", 4, 10, 80),
-                new TitanTracker2.Server.DTOs.CreateExerciseRequest("Lunges", 3, 12, 40)
+                new CreateExerciseRequest("Squats", 4, 10, 80),
+                new CreateExerciseRequest("Lunges", 3, 12, 40)
             });
         // Act
         var createResult = await service.CreateAsync(createRequest);
@@ -100,18 +100,18 @@ public class ServiceTests
     public async Task Workout_DeleteExisting_RemovesWorkout()
     {
         // Arrange
-        var options = new DbContextOptionsBuilder<TitanTracker2.Server.Data.AppDbContext>()
+        var options = new DbContextOptionsBuilder<AppDbContext>()
             .UseInMemoryDatabase(databaseName: Guid.NewGuid().ToString())
             .Options;
-        using var context = new TitanTracker2.Server.Data.AppDbContext(options);
+        using var context = new AppDbContext(options);
         var service = new WorkoutService(context, CreateFakeUser());
-        var createRequest = new TitanTracker2.Server.DTOs.CreateWorkoutRequest(
+        var createRequest = new CreateWorkoutRequest(
             "Leg Day",
             "Felt strong today.",
-            new List<TitanTracker2.Server.DTOs.CreateExerciseRequest>
+            new List<CreateExerciseRequest>
             {
-                new TitanTracker2.Server.DTOs.CreateExerciseRequest("Squats", 4, 10, 80),
-                new TitanTracker2.Server.DTOs.CreateExerciseRequest("Lunges", 3, 12, 40)
+                new CreateExerciseRequest("Squats", 4, 10, 80),
+                new CreateExerciseRequest("Lunges", 3, 12, 40)
             });
         var createResult = await service.CreateAsync(createRequest);
         Assert.True(createResult.IsSuccess);
@@ -128,12 +128,12 @@ public class ServiceTests
     public async Task GetByIdAsync_ExistingId_ReturnsBodyMetric()
     {
         // Arrange
-        var options = new DbContextOptionsBuilder<TitanTracker2.Server.Data.AppDbContext>()
+        var options = new DbContextOptionsBuilder<AppDbContext>()
             .UseInMemoryDatabase(databaseName: Guid.NewGuid().ToString())
             .Options;
-        using var context = new TitanTracker2.Server.Data.AppDbContext(options);
+        using var context = new AppDbContext(options);
         var service = new BodyMetricService(context, CreateFakeUser());
-        var createRequest = new TitanTracker2.Server.DTOs.CreateBodyMetricRequest(82.5, 14.2, "Test meting");
+        var createRequest = new CreateBodyMetricRequest(82.5, 14.2, "Test meting");
         var createResult = await service.CreateAsync(createRequest);
         Assert.True(createResult.IsSuccess);
         var createdMetricId = createResult.Data!.Id;

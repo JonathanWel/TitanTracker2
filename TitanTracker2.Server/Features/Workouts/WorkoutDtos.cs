@@ -1,4 +1,4 @@
-﻿namespace TitanTracker2.Server.DTOs;
+﻿namespace TitanTracker2.Server.Features.Workouts;
 
 public record CreateExerciseRequest(string Name, int Sets, int Reps, double WeightKg);
 public record CreateWorkoutRequest(string Title, string? Notes, List<CreateExerciseRequest> Exercises);

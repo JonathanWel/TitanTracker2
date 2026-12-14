@@ -2,7 +2,7 @@
 using Microsoft.EntityFrameworkCore;
 using TitanTracker2.Server.Data;
 
-namespace TitanTracker2.Server.Endpoints;
+namespace TitanTracker2.Server.Features.Admin;
 
 public static class AdminEndpoints
 {

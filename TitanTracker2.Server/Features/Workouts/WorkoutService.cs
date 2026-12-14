@@ -1,10 +1,9 @@
 ﻿using System.Security.Claims;
 using Microsoft.EntityFrameworkCore;
 using TitanTracker2.Server.Data;
-using TitanTracker2.Server.DTOs;
 using TitanTracker2.Server.Models;
 
-namespace TitanTracker2.Server.Services;
+namespace TitanTracker2.Server.Features.Workouts;
 
 public class WorkoutService(AppDbContext db, IHttpContextAccessor httpContextAccessor) : IWorkoutService
 {
@@ -17,6 +16,7 @@ public class WorkoutService(AppDbContext db, IHttpContextAccessor httpContextAcc
         var userId = CurrentUserId;
 
         var workouts = await db.Workouts
+            .AsNoTracking()
             .Where(w => w.UserId == userId)
             .Include(w => w.Exercises)
             .OrderByDescending(w => w.Date)
