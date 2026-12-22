@@ -1,0 +1,154 @@
+<div class="container">
+  <header class="topbar">
+    <div>
+      <h1>TitanTracker 2.0 <span class="badge-framework">Angular 22</span></h1>
+      <p class="subtitle">Enterprise .NET 9 Minimal API Client</p>
+    </div>
+
+    @if (auth.isLoggedIn()) {
+    <div class="user-bar">
+      <span>{{ auth.user()?.email }}</span>
+      <span class="role-badge" [class.admin]="auth.isAdmin()">{{ auth.user()?.role }}</span>
+      <button class="btn-secondary" (click)="logout()">Uitloggen</button>
+    </div>
+    }
+  </header>
+
+  @if (errorMessage()) {
+  <div class="alert-error">{{ errorMessage() }}</div>
+  }
+
+  @if (!auth.isLoggedIn()) {
+  <section class="card auth-card">
+    <h2>{{ isRegisterMode ? 'Account aanmaken' : 'Inloggen' }}</h2>
+    <form (ngSubmit)="submitAuth()">
+      <label>
+        E-mailadres
+        <input type="email" name="email" [(ngModel)]="email" placeholder="admin@titan.nl" required />
+      </label>
+      <label>
+        Wachtwoord
+        <input type="password" name="password" [(ngModel)]="password" placeholder="Admin123!" required />
+      </label>
+      <button type="submit" class="btn-primary" [disabled]="isLoading()">
+        {{ isLoading() ? 'Bezig...' : (isRegisterMode ? 'Registreren' : 'Inloggen') }}
+      </button>
+    </form>
+    <p class="switch-auth">
+      <a href="#" (click)="$event.preventDefault(); isRegisterMode = !isRegisterMode">
+        {{ isRegisterMode ? 'Al een account? Log hier in' : 'Nog geen account? Registreer hier' }}
+      </a>
+    </p>
+  </section>
+  } @else {
+  <main class="grid">
+    <!-- Lichaamsmetingen -->
+    <section class="card">
+      <h2>Lichaamsmetingen</h2>
+      <form class="form-stack" (ngSubmit)="addMetric()">
+        <div class="row">
+          <input type="date" name="metricDate" [(ngModel)]="metricDate" required />
+          <input type="number" step="0.1" name="weightKg" [(ngModel)]="weightKg" placeholder="Gewicht (kg)" required />
+          <input type="number" step="0.1" name="bodyFat" [(ngModel)]="bodyFatPercentage" placeholder="Vet %" />
+        </div>
+        <div class="row">
+          <input type="text" name="metricNote" [(ngModel)]="metricNote" placeholder="Notitie (optioneel)" />
+          <button type="submit" class="btn-primary">Opslaan</button>
+        </div>
+      </form>
+
+      <ul class="item-list">
+        @for (m of metrics(); track m.id) {
+        <li>
+          <div>
+            <strong>{{ m.date | slice:0:10 }}</strong> — {{ m.weightKg }} kg
+            @if (m.bodyFatPercentage !== null) {
+            <span>({{ m.bodyFatPercentage }}% vet)</span>
+            }
+            @if (m.note) {
+            <small class="muted"> • {{ m.note }}</small>
+            }
+          </div>
+          <button class="btn-danger" (click)="deleteMetric(m.id)">✕</button>
+        </li>
+        } @empty {
+        <li class="muted">Nog geen metingen geregistreerd.</li>
+        }
+      </ul>
+    </section>
+
+    <!-- Workouts -->
+    <section class="card">
+      <h2>Workouts</h2>
+      <form class="form-stack" (ngSubmit)="addWorkout()">
+        <div class="row">
+          <input type="date" name="workoutDate" [(ngModel)]="workoutDate" required />
+          <input type="text" name="workoutTitle" [(ngModel)]="workoutTitle" placeholder="Titel (bijv. Upper Body)" required />
+        </div>
+        <input type="text" name="workoutNotes" [(ngModel)]="workoutNotes" placeholder="Opmerkingen (optioneel)" />
+
+        <div class="exercises-box">
+          <strong>Oefeningen</strong>
+          @for (ex of exercises; track $index) {
+          <div class="row exercise-row">
+            <input type="text" [name]="'exName' + $index" [(ngModel)]="ex.name" placeholder="Oefening" />
+            <input type="number" [name]="'exSets' + $index" [(ngModel)]="ex.sets" placeholder="Sets" />
+            <input type="number" [name]="'exReps' + $index" [(ngModel)]="ex.reps" placeholder="Reps" />
+            <input type="number" step="0.5" [name]="'exKg' + $index" [(ngModel)]="ex.weightKg" placeholder="Kg" />
+            <button type="button" class="btn-secondary" (click)="removeExerciseRow($index)">-</button>
+          </div>
+          }
+          <button type="button" class="btn-secondary" (click)="addExerciseRow()">+ Oefening</button>
+        </div>
+
+        <button type="submit" class="btn-primary">Workout opslaan</button>
+      </form>
+
+      <ul class="item-list">
+        @for (w of workouts(); track w.id) {
+        <li class="workout-item">
+          <div>
+            <strong>{{ w.date | slice:0:10 }} — {{ w.title }}</strong>
+            @if (w.notes) { <div class="muted">{{ w.notes }}</div> }
+            <ul class="sub-list">
+              @for (ex of w.exercises; track $index) {
+              <li>{{ ex.name }}: {{ ex.sets }}×{{ ex.reps }} &#64; {{ ex.weightKg }} kg</li>
+              }
+            </ul>
+          </div>
+          <button class="btn-danger" (click)="deleteWorkout(w.id)">✕</button>
+        </li>
+        } @empty {
+        <li class="muted">Nog geen workouts geregistreerd.</li>
+        }
+      </ul>
+    </section>
+  </main>
+
+  @if (auth.isAdmin()) {
+  <section class="card admin-card">
+    <h2>Admin Gebruikersoverzicht</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>E-mail</th>
+          <th>Rollen</th>
+          <th>Workouts</th>
+          <th>Metingen</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (u of adminUsers(); track u.id) {
+        <tr>
+          <td>{{ u.email }}</td>
+          <td>{{ u.roles.join(', ') }}</td>
+          <td>{{ u.workoutCount }}</td>
+          <td>{{ u.bodyMetricCount }}</td>
+        </tr>
+        }
+      </tbody>
+    </table>
+  </section>
+  }
+  }
+</div>

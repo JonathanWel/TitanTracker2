@@ -1,13 +1,15 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
-VisualStudioVersion = 17.14.37906.3 d17.14
+VisualStudioVersion = 17.14.37906.3
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{54A90642-561A-4BB1-A94E-469ADEE60C69}") = "titantracker2.client", "titantracker2.client\titantracker2.client.esproj", "{039AEF2A-E60D-C587-6B07-A411A0ABBFA9}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TitanTracker2.Server", "TitanTracker2.Server\TitanTracker2.Server.csproj", "{22FAF003-7AD9-443F-BE17-3430F818AC22}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TitanTracker2.Tests", "TitanTracker.Tests\TitanTracker2.Tests.csproj", "{31762EBE-B463-431B-BB27-4D73B5B0FC24}"
+EndProject
+Project("{54A90642-561A-4BB1-A94E-469ADEE60C69}") = "titantracker2.angular", "titantracker2.angular\titantracker2.angular.esproj", "{83F7923E-6987-0273-19D9-40CD1A397640}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -29,6 +31,12 @@ Global
 		{31762EBE-B463-431B-BB27-4D73B5B0FC24}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{31762EBE-B463-431B-BB27-4D73B5B0FC24}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{31762EBE-B463-431B-BB27-4D73B5B0FC24}.Release|Any CPU.Build.0 = Release|Any CPU
+		{83F7923E-6987-0273-19D9-40CD1A397640}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{83F7923E-6987-0273-19D9-40CD1A397640}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{83F7923E-6987-0273-19D9-40CD1A397640}.Debug|Any CPU.Deploy.0 = Debug|Any CPU
+		{83F7923E-6987-0273-19D9-40CD1A397640}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{83F7923E-6987-0273-19D9-40CD1A397640}.Release|Any CPU.Build.0 = Release|Any CPU
+		{83F7923E-6987-0273-19D9-40CD1A397640}.Release|Any CPU.Deploy.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
